@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-forest-950: #0E1612;
+  --color-forest-900: #15211B;
+  --color-forest-850: #1B2A22;
+  --color-forest-800: #18472F;
+  --color-forest-700: #1F5A3B;
+  --color-forest-600: #296E49;
+  --color-forest-500: #3E9B6B;
+  --color-forest-200: #C8DDD0;
+  --color-forest-100: #E5EFE8;
+
+  --color-cream-50: #FAF8F3;
+  --color-cream-100: #F2EFE6;
+  --color-cream-200: #E4DFD3;
+
+  --color-gold-600: #8D6722;
+  --color-gold-500: #A67C2E;
+  --color-gold-400: #C99D4A;
+  --color-gold-300: #DFBD78;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-cream-50);
+    color: #18241E;
+  }
+
+  html.dark {
+    background-color: var(--color-forest-950);
+    color: #F2F0EA;
+  }
+
+  body {
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageFadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .page-enter {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

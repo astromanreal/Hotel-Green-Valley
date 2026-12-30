@@ -1,0 +1,6 @@
+{
+  "name": "Hotel Green Valley",
+  "description": "Family restaurant and hotel in Chamarkho, Jarbad, Jharkhand serving authentic Indian cuisine, tandoor specialties, and warm hospitality.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
