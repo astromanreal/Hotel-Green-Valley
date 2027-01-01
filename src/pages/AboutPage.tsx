@@ -1,13 +1,21 @@
-import { ExternalLink, HeartHandshake, Leaf, ShieldCheck, Users } from 'lucide-react';
 import {
-  BUSINESS,
-  IMAGES,
-  SAMPLE_REVIEWS,
-} from '../data/siteData';
+  ExternalLink,
+  HeartHandshake,
+  Leaf,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
+import { BUSINESS, IMAGES, ReviewItem } from '../data/siteData';
 import { RatingStars } from '../components/RatingStars';
+import { ReviewComposer } from '../components/ReviewComposer';
 import { SafeImage } from '../components/SafeImage';
 
-export function AboutPage() {
+interface AboutPageProps {
+  reviews: ReviewItem[];
+  onAddReview: (review: ReviewItem) => void;
+}
+
+export function AboutPage({ reviews, onAddReview }: AboutPageProps) {
   const values = [
     {
       icon: Leaf,
@@ -31,7 +39,7 @@ export function AboutPage() {
       icon: Users,
       title: '04. Built for Families & Groups',
       description:
-        'Spacious seating, comfortable noise levels, easy courtyard parking, and mild-to-spicy options make dining effortless for all ages.',
+        'Spacious AC booth seating, calm lighting, easy courtyard parking, and mild-to-spicy options make dining effortless for all ages.',
     },
   ];
 
@@ -66,19 +74,19 @@ export function AboutPage() {
               choose between cleanliness, generous portions, and fair pricing.
             </p>
             <p className="text-base leading-relaxed text-[#3E4C44] dark:text-[#C5D1CA]">
-              Nestled amidst greenery at Chamarkho, Jarbad, our dining hall and
-              outdoor courtyard welcome locals celebrating milestones, weekend
-              family outings, and travellers passing through Jharkhand looking
-              for a dependable meal and safe parking.
+              Nestled amidst greenery at Chamarkho, Jarbad, our air-conditioned
+              dining hall and outdoor courtyard welcome locals celebrating
+              milestones, weekend family outings, and travellers passing through
+              Jharkhand looking for a dependable meal and safe parking.
             </p>
           </div>
           <div className="lg:col-span-6">
             <div className="rounded-xl overflow-hidden border border-cream-200 dark:border-[#273A30] aspect-[4/3] bg-cream-100 dark:bg-forest-900">
               <SafeImage
-                src={IMAGES.interior}
-                alt="Bright sunlit family dining hall inside Hotel Green Valley"
-                className="w-full h-full object-cover"
-                fallbackTitle="Family Dining Hall"
+                src={IMAGES.realInterior}
+                alt="Air-conditioned family dining hall inside Hotel Green Valley"
+                className="w-full h-full object-cover scale-[1.06] origin-bottom-right"
+                fallbackTitle="AC Family Dining Hall"
               />
             </div>
           </div>
@@ -119,76 +127,78 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Full Customer Reviews Showcase */}
+      {/* Full Customer Reviews Showcase + Submit Review */}
       <section className="border-t border-cream-200 dark:border-[#273A30] bg-cream-100/60 dark:bg-forest-900/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             {/* Rating Summary Column */}
-            <div className="lg:col-span-4 p-7 rounded-xl bg-white dark:bg-forest-900 border border-cream-200 dark:border-[#273A30]">
-              <p className="text-xs font-semibold text-gold-600 dark:text-gold-400 tracking-wide">
-                Google Rating
-              </p>
-              <div className="mt-3 flex items-baseline gap-2">
-                <span className="font-display text-5xl font-semibold text-[#18241E] dark:text-[#F2F0EA] tabular-nums">
-                  {BUSINESS.rating}
-                </span>
-                <span className="text-lg text-[#54625A] dark:text-[#A5B4AC]">
-                  / 5.0
-                </span>
-              </div>
-              <div className="mt-2">
-                <RatingStars rating={BUSINESS.rating} size="lg" />
-              </div>
-              <p className="mt-2 text-sm text-[#54625A] dark:text-[#A5B4AC]">
-                Based on {BUSINESS.reviewCount} verified Google reviews
-              </p>
+            <div className="lg:col-span-4 space-y-6">
+              <div className="p-7 rounded-xl bg-white dark:bg-forest-900 border border-cream-200 dark:border-[#273A30]">
+                <p className="text-xs font-semibold text-gold-600 dark:text-gold-400 tracking-wide">
+                  Google Rating
+                </p>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="font-display text-5xl font-semibold text-[#18241E] dark:text-[#F2F0EA] tabular-nums">
+                    {BUSINESS.rating}
+                  </span>
+                  <span className="text-lg text-[#54625A] dark:text-[#A5B4AC]">
+                    / 5.0
+                  </span>
+                </div>
+                <div className="mt-2">
+                  <RatingStars rating={BUSINESS.rating} size="lg" />
+                </div>
+                <p className="mt-2 text-sm text-[#54625A] dark:text-[#A5B4AC]">
+                  Based on {BUSINESS.reviewCount} verified Google reviews
+                </p>
 
-              {/* Simple Distribution Bars */}
-              <div className="mt-6 space-y-2.5 text-xs text-[#4F5D55] dark:text-[#A5B4AC] tabular-nums">
-                {[
-                  { stars: 5, pct: 80, count: 4 },
-                  { stars: 4, pct: 20, count: 1 },
-                  { stars: 3, pct: 0, count: 0 },
-                  { stars: 2, pct: 0, count: 0 },
-                  { stars: 1, pct: 0, count: 0 },
-                ].map((row) => (
-                  <div key={row.stars} className="flex items-center gap-3">
-                    <span className="w-12 shrink-0">{row.stars} stars</span>
-                    <div className="flex-1 h-2 rounded-full bg-cream-200 dark:bg-forest-850 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-gold-500 dark:bg-gold-400"
-                        style={{ width: `${row.pct}%` }}
-                      />
+                <div className="mt-6 space-y-2.5 text-xs text-[#4F5D55] dark:text-[#A5B4AC] tabular-nums">
+                  {[
+                    { stars: 5, pct: 80, count: 4 },
+                    { stars: 4, pct: 20, count: 1 },
+                    { stars: 3, pct: 0, count: 0 },
+                    { stars: 2, pct: 0, count: 0 },
+                    { stars: 1, pct: 0, count: 0 },
+                  ].map((row) => (
+                    <div key={row.stars} className="flex items-center gap-3">
+                      <span className="w-12 shrink-0">{row.stars} stars</span>
+                      <div className="flex-1 h-2 rounded-full bg-cream-200 dark:bg-forest-850 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gold-500 dark:bg-gold-400"
+                          style={{ width: `${row.pct}%` }}
+                        />
+                      </div>
+                      <span className="w-5 text-right">{row.count}</span>
                     </div>
-                    <span className="w-5 text-right">{row.count}</span>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
 
-              <a
-                href={BUSINESS.googleReviewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-7 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-forest-700 hover:bg-forest-800 dark:bg-forest-500 dark:hover:bg-forest-600 text-white text-sm font-semibold transition-colors"
-              >
-                <span>Write a Review on Google Maps</span>
-                <ExternalLink className="w-4 h-4" strokeWidth={2} />
-              </a>
+                <a
+                  href={BUSINESS.googleReviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-7 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-forest-700 hover:bg-forest-800 dark:bg-forest-500 dark:hover:bg-forest-600 text-white text-sm font-semibold transition-colors"
+                >
+                  <span>Write a Review on Google Maps</span>
+                  <ExternalLink className="w-4 h-4" strokeWidth={2} />
+                </a>
+              </div>
             </div>
 
-            {/* Review Cards */}
-            <div className="lg:col-span-8 space-y-5">
-              <div className="mb-2">
+            {/* Review Cards + Live Submission Form */}
+            <div className="lg:col-span-8 space-y-8">
+              <div>
                 <h2 className="font-display text-3xl font-semibold text-[#18241E] dark:text-[#F2F0EA]">
-                  Guest Experiences
+                  Guest Experiences ({reviews.length})
                 </h2>
                 <p className="mt-1 text-sm text-[#54625A] dark:text-[#A5B4AC]">
-                  Sample review cards below are clearly marked editable placeholders reflecting our 4.8/5 Google rating.
+                  Read what families say about dining with us — or share your
+                  own experience below.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {SAMPLE_REVIEWS.map((review) => (
+                {reviews.map((review) => (
                   <article
                     key={review.id}
                     className="p-6 rounded-xl bg-white dark:bg-forest-900 border border-cream-200 dark:border-[#273A30] flex flex-col justify-between"
@@ -215,6 +225,8 @@ export function AboutPage() {
                   </article>
                 ))}
               </div>
+
+              <ReviewComposer onAddReview={onAddReview} />
             </div>
           </div>
         </div>

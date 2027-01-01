@@ -1,8 +1,13 @@
+import { useState } from 'react';
 import {
   ArrowRight,
+  CalendarCheck,
   Car,
+  ChevronDown,
+  MessageCircle,
   Phone,
   ShieldCheck,
+  Snowflake,
   Star,
   Users,
 } from 'lucide-react';
@@ -11,19 +16,25 @@ import {
   IMAGES,
   MENU_ITEMS,
   PageRoute,
-  SAMPLE_REVIEWS,
+  ReviewItem,
+  SERVICE_OFFERINGS,
 } from '../data/siteData';
 import { DietaryMark } from '../components/DietaryMark';
 import { MapEmbed } from '../components/MapEmbed';
 import { RatingStars } from '../components/RatingStars';
+import { ReviewComposer } from '../components/ReviewComposer';
 import { SafeImage } from '../components/SafeImage';
 
 interface HomePageProps {
-  onNavigate: (route: PageRoute) => void;
+  onNavigate: (route: PageRoute, hash?: string, occasion?: string) => void;
+  reviews: ReviewItem[];
+  onAddReview: (review: ReviewItem) => void;
 }
 
-export function HomePage({ onNavigate }: HomePageProps) {
+export function HomePage({ onNavigate, reviews, onAddReview }: HomePageProps) {
+  const [showReviewForm, setShowReviewForm] = useState(false);
   const signatureDishes = MENU_ITEMS.filter((item) => item.signature).slice(0, 6);
+  const previewReviews = reviews.slice(0, 4);
 
   const highlights = [
     {
@@ -32,9 +43,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
       detail: `Based on ${BUSINESS.reviewCount} Google reviews`,
     },
     {
-      icon: Users,
-      title: 'Family Friendly',
-      detail: 'Spacious & peaceful dining hall',
+      icon: Snowflake,
+      title: 'AC Family Dining',
+      detail: 'Cool booth seating & calm lighting',
     },
     {
       icon: ShieldCheck,
@@ -90,6 +101,14 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 <Phone className="w-4 h-4" strokeWidth={2} />
                 <span>Call Now · {BUSINESS.phoneDisplay}</span>
               </a>
+              <button
+                type="button"
+                onClick={() => onNavigate('/contact', 'booking')}
+                className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-medium text-gold-300 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <CalendarCheck className="w-4 h-4" strokeWidth={1.75} />
+                <span className="underline underline-offset-4">Book a Table</span>
+              </button>
             </div>
           </div>
         </div>
@@ -128,8 +147,42 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
+      {/* Short Table Booking & Inquiry Redirect Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-16">
+        <div className="p-6 sm:p-8 rounded-xl bg-forest-700 dark:bg-forest-900 border border-forest-800 dark:border-[#273A30] text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex items-start gap-4 max-w-2xl">
+            <div className="p-3 rounded-lg bg-white/15 shrink-0 hidden sm:flex">
+              <CalendarCheck className="w-6 h-6 text-gold-300" strokeWidth={1.75} />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-gold-300 tracking-wide">
+                Quick Reservation
+              </p>
+              <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-white">
+                Table Booking & Inquiry
+              </h2>
+              <p className="mt-1.5 text-sm text-white/85 leading-relaxed">
+                Reserve a family table, birthday dinner, or takeaway stopover in
+                seconds — submit your details on our booking form to send a
+                ready-made WhatsApp confirmation straight to our team.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('/contact', 'booking')}
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-white text-forest-800 hover:bg-cream-100 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <MessageCircle className="w-4 h-4" strokeWidth={2} />
+            <span>Book Table / Send Inquiry</span>
+            <ArrowRight className="w-4 h-4" strokeWidth={2} />
+          </button>
+        </div>
+      </section>
+
       {/* Featured Menu Preview */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-22">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div className="max-w-xl">
             <p className="text-xs font-semibold text-gold-600 dark:text-gold-400 tracking-wide mb-2">
@@ -139,8 +192,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
               Signature Family Favorites
             </h2>
             <p className="mt-2.5 text-sm sm:text-base text-[#54625A] dark:text-[#A5B4AC]">
-              Slow-simmered curries, clay-oven tandoor breads, and fragrant
-              biryani cooked fresh for lunch and dinner.
+              Slow-simmered curries, clay-oven tandoor breads, Chilli Paneer,
+              and fragrant biryani cooked fresh for lunch and dinner.
             </p>
           </div>
           <button
@@ -153,22 +206,22 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </button>
         </div>
 
-        {/* Paired Editorial Food Photos */}
+        {/* Paired Real Food Photos */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
           <div className="rounded-xl overflow-hidden border border-cream-200 dark:border-[#273A30] aspect-[16/10] bg-cream-100 dark:bg-forest-900">
             <SafeImage
-              src={IMAGES.curryFeast}
-              alt="Paneer Butter Masala, Dal Makhani, butter garlic naan, and tandoori tikka spread"
-              className="w-full h-full object-cover"
-              fallbackTitle="Signature Indian Thali & Curries"
+              src={IMAGES.realFeast}
+              alt="Actual family table spread at Hotel Green Valley featuring Chilli Paneer, crispy starters, curry, paratha, fried rice, and salad"
+              className="w-full h-full object-cover scale-[1.06] origin-bottom-right"
+              fallbackTitle="Signature Family Table Spread"
             />
           </div>
           <div className="rounded-xl overflow-hidden border border-cream-200 dark:border-[#273A30] aspect-[16/10] bg-cream-100 dark:bg-forest-900">
             <SafeImage
-              src={IMAGES.biryani}
-              alt="Aromatic Handi Dum Biryani served with cucumber raita"
-              className="w-full h-full object-cover"
-              fallbackTitle="Handi Dum Biryani"
+              src={IMAGES.realChilliPaneer}
+              alt="Fresh Chilli Paneer tossed with green capsicum served at Hotel Green Valley"
+              className="w-full h-full object-cover object-center"
+              fallbackTitle="Fresh Chilli Paneer"
             />
           </div>
         </div>
@@ -207,9 +260,107 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </p>
       </section>
 
-      {/* Customer Reviews Section */}
+      {/* Services & Hospitality Overview */}
+      <section className="border-y border-cream-200 dark:border-[#273A30] bg-white dark:bg-forest-900/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold text-gold-600 dark:text-gold-400 tracking-wide mb-2">
+                What We Offer
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#18241E] dark:text-[#F2F0EA]">
+                More Than a Family Meal
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('/services')}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 dark:text-gold-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Explore Services & Rooms</span>
+              <ArrowRight className="w-4 h-4" strokeWidth={2} />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {SERVICE_OFFERINGS.slice(0, 3).map((srv) => (
+              <div
+                key={srv.id}
+                className="flex flex-col justify-between p-6 rounded-xl bg-cream-50 dark:bg-forest-900 border border-cream-200 dark:border-[#273A30]"
+              >
+                <div>
+                  <p className="text-xs font-semibold text-gold-600 dark:text-gold-400 tabular-nums">
+                    {srv.number}. {srv.subtitle}
+                  </p>
+                  <h3 className="mt-2 font-display text-xl font-semibold text-[#18241E] dark:text-[#F2F0EA]">
+                    {srv.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#54625A] dark:text-[#A5B4AC]">
+                    {srv.description}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/contact', 'booking', srv.occasion)}
+                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 dark:text-gold-400 hover:underline cursor-pointer self-start"
+                >
+                  <span>{srv.ctaLabel}</span>
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Inside Our Dining Hall (Real Photos) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold text-gold-600 dark:text-gold-400 tracking-wide mb-2">
+              Inside Our Restaurant
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#18241E] dark:text-[#F2F0EA]">
+              Air-Conditioned Family Seating
+            </h2>
+            <p className="mt-2 text-sm sm:text-base text-[#54625A] dark:text-[#A5B4AC]">
+              Clean booth seating, cool AC comfort, and warm ambient lighting
+              designed for relaxed meals with loved ones.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('/gallery')}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 dark:text-gold-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span>See Full Gallery</span>
+            <ArrowRight className="w-4 h-4" strokeWidth={2} />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="rounded-xl overflow-hidden border border-cream-200 dark:border-[#273A30] aspect-[16/10] bg-cream-100 dark:bg-forest-900">
+            <SafeImage
+              src={IMAGES.realInterior}
+              alt="Air-conditioned indoor family booth seating at Hotel Green Valley"
+              className="w-full h-full object-cover scale-[1.06] origin-bottom-right"
+              fallbackTitle="AC Family Dining Hall"
+            />
+          </div>
+          <div className="rounded-xl overflow-hidden border border-cream-200 dark:border-[#273A30] aspect-[16/10] bg-cream-100 dark:bg-forest-900">
+            <SafeImage
+              src={IMAGES.realCeiling}
+              alt="Curved modern ceiling with warm cove lighting inside Hotel Green Valley"
+              className="w-full h-full object-cover scale-[1.08] origin-bottom-right"
+              fallbackTitle="Ambient Ceiling Lighting"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Customer Reviews Section + Share Your Experience */}
       <section className="border-y border-cream-200 dark:border-[#273A30] bg-cream-100/60 dark:bg-forest-900/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-22">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
               <p className="text-xs font-semibold text-gold-600 dark:text-gold-400 tracking-wide mb-2">
@@ -226,21 +377,43 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 <span aria-hidden="true">·</span>
                 <span>Based on {BUSINESS.reviewCount} Google reviews</span>
                 <span aria-hidden="true">·</span>
-                <span>Sample cards below are editable</span>
+                <Users className="w-3.5 h-3.5 inline-block" strokeWidth={1.75} />
+                <span className="tabular-nums">{reviews.length} shared here</span>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('/about')}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 dark:text-gold-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <span>Read All Reviews</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={2} />
-            </button>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowReviewForm((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-forest-700 hover:bg-forest-800 dark:bg-forest-500 dark:hover:bg-forest-600 text-white text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span>{showReviewForm ? 'Hide Review Form' : 'Share Your Review'}</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    showReviewForm ? 'rotate-180' : ''
+                  }`}
+                  strokeWidth={2}
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/about')}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 dark:text-gold-400 hover:underline whitespace-nowrap cursor-pointer"
+              >
+                <span>All Reviews</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={2} />
+              </button>
+            </div>
           </div>
 
+          {showReviewForm && (
+            <div className="mb-10 max-w-3xl">
+              <ReviewComposer onAddReview={onAddReview} compact />
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {SAMPLE_REVIEWS.map((review) => (
+            {previewReviews.map((review) => (
               <article
                 key={review.id}
                 className="flex flex-col justify-between p-6 rounded-xl bg-white dark:bg-forest-900 border border-cream-200 dark:border-[#273A30]"
@@ -266,7 +439,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* Mini Owner Welcome */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-22">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div className="lg:col-span-5">
             <div className="rounded-xl overflow-hidden border border-cream-200 dark:border-[#273A30] aspect-[4/5] max-w-md mx-auto lg:mx-0 bg-cream-100 dark:bg-forest-900">
@@ -311,7 +484,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('/contact')}
+                onClick={() => onNavigate('/contact', 'booking')}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cream-200 dark:border-[#273A30] bg-white dark:bg-forest-900 hover:bg-cream-100 dark:hover:bg-forest-850 text-[#18241E] dark:text-[#F2F0EA] text-sm font-semibold transition-colors cursor-pointer"
               >
                 <span>Book a Table</span>

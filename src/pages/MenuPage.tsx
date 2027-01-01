@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Phone, Search } from 'lucide-react';
+import { MessageCircle, Minus, Phone, Plus, Search, Trash2 } from 'lucide-react';
 import {
   BUSINESS,
   MENU_CATEGORIES,
   MENU_ITEMS,
   MenuCategory,
+  buildOrderWhatsAppMessage,
+  buildWhatsAppUrl,
 } from '../data/siteData';
 import { DietaryMark } from '../components/DietaryMark';
 
@@ -16,6 +18,7 @@ export function MenuPage() {
   >('All');
   const [dietary, setDietary] = useState<DietaryFilter>('all');
   const [query, setQuery] = useState('');
+  const [shortlist, setShortlist] = useState<Record<string, number>>({});
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -43,8 +46,34 @@ export function MenuPage() {
     );
   }, [selectedCategory, filteredItems]);
 
+  const updateQty = (id: string, delta: number) => {
+    setShortlist((prev) => {
+      const nextQty = (prev[id] || 0) + delta;
+      if (nextQty <= 0) {
+        const copy = { ...prev };
+        delete copy[id];
+        return copy;
+      }
+      return { ...prev, [id]: nextQty };
+    });
+  };
+
+  const shortlistSummary = useMemo(() => {
+    const items = Object.entries(shortlist)
+      .map(([id, qty]) => {
+        const dish = MENU_ITEMS.find((d) => d.id === id);
+        if (!dish) return null;
+        return { id, name: dish.name, qty, price: dish.price };
+      })
+      .filter(Boolean) as { id: string; name: string; qty: number; price: number }[];
+    const count = items.reduce((sum, i) => sum + i.qty, 0);
+    const total = items.reduce((sum, i) => sum + i.qty * i.price, 0);
+    const whatsappUrl = buildWhatsAppUrl(buildOrderWhatsAppMessage(items, total));
+    return { items, count, total, whatsappUrl };
+  }, [shortlist]);
+
   return (
-    <div className="page-enter">
+    <div className={`page-enter ${shortlistSummary.count > 0 ? 'pb-24' : ''}`}>
       {/* Header Banner */}
       <section className="border-b border-cream-200 dark:border-[#273A30] bg-cream-100/70 dark:bg-forest-900/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-18">
@@ -55,9 +84,10 @@ export function MenuPage() {
             Freshly Prepared, Family Priced
           </h1>
           <p className="mt-3 text-base text-[#4F5D55] dark:text-[#A5B4AC] max-w-2xl leading-relaxed">
-            Explore our North Indian classics, smoky tandoor starters, handi
-            biryani, Chinese favorites, and comforting beverages. All prices in
-            ₹ (INR) are editable sample placeholders.
+            Browse our North Indian classics, tandoor starters, handi biryani,
+            Chinese favorites, and beverages. Tap <strong>Add</strong> on any
+            dish to build a quick takeaway or pre-order inquiry on WhatsApp. All
+            ₹ prices are editable sample placeholders.
           </p>
         </div>
       </section>
@@ -176,34 +206,79 @@ export function MenuPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {items.map((item) => (
-                      <article
-                        key={item.id}
-                        className="p-6 rounded-xl bg-white dark:bg-forest-900 border border-cream-200 dark:border-[#273A30] flex flex-col justify-between"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2 mb-2.5">
-                            <DietaryMark isVeg={item.isVeg} />
-                            {item.signature && (
-                              <span className="text-xs font-medium text-gold-600 dark:text-gold-400">
-                                Chef&apos;s Favorite
+                    {items.map((item) => {
+                      const qty = shortlist[item.id] || 0;
+                      return (
+                        <article
+                          key={item.id}
+                          className={`p-6 rounded-xl bg-white dark:bg-forest-900 border flex flex-col justify-between transition-colors ${
+                            qty > 0
+                              ? 'border-forest-600 dark:border-gold-400'
+                              : 'border-cream-200 dark:border-[#273A30]'
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2 mb-2.5">
+                              <DietaryMark isVeg={item.isVeg} />
+                              {item.signature && (
+                                <span className="text-xs font-medium text-gold-600 dark:text-gold-400">
+                                  Chef&apos;s Favorite
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-baseline justify-between gap-3">
+                              <h3 className="font-display text-lg font-semibold text-[#18241E] dark:text-[#F2F0EA]">
+                                {item.name}
+                              </h3>
+                              <span className="font-sans text-base font-semibold text-forest-700 dark:text-gold-400 tabular-nums shrink-0">
+                                ₹{item.price}
                               </span>
+                            </div>
+                            <p className="mt-2 text-sm leading-relaxed text-[#54625A] dark:text-[#A5B4AC]">
+                              {item.description}
+                            </p>
+                          </div>
+
+                          <div className="mt-5 pt-3 border-t border-cream-200/80 dark:border-[#273A30] flex items-center justify-between">
+                            <span className="text-xs text-[#54625A] dark:text-[#A5B4AC]">
+                              {qty > 0 ? 'Added to WhatsApp list' : 'Pre-order / takeaway'}
+                            </span>
+                            {qty === 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => updateQty(item.id, 1)}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-forest-700/30 dark:border-forest-500/40 bg-forest-100/60 dark:bg-forest-850 hover:bg-forest-100 dark:hover:bg-forest-800 text-forest-800 dark:text-forest-200 text-xs font-semibold transition-colors cursor-pointer"
+                              >
+                                <Plus className="w-3.5 h-3.5" strokeWidth={2.25} />
+                                <span>Add</span>
+                              </button>
+                            ) : (
+                              <div className="inline-flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  aria-label={`Remove one ${item.name}`}
+                                  onClick={() => updateQty(item.id, -1)}
+                                  className="inline-flex items-center justify-center w-7 h-7 rounded-md border border-cream-200 dark:border-[#273A30] hover:bg-cream-100 dark:hover:bg-forest-850 text-[#18241E] dark:text-[#F2F0EA] cursor-pointer"
+                                >
+                                  <Minus className="w-3.5 h-3.5" strokeWidth={2} />
+                                </button>
+                                <span className="w-5 text-center text-sm font-semibold tabular-nums text-[#18241E] dark:text-[#F2F0EA]">
+                                  {qty}
+                                </span>
+                                <button
+                                  type="button"
+                                  aria-label={`Add one more ${item.name}`}
+                                  onClick={() => updateQty(item.id, 1)}
+                                  className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-forest-700 dark:bg-forest-500 text-white hover:bg-forest-800 cursor-pointer"
+                                >
+                                  <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+                                </button>
+                              </div>
                             )}
                           </div>
-                          <div className="flex items-baseline justify-between gap-3">
-                            <h3 className="font-display text-lg font-semibold text-[#18241E] dark:text-[#F2F0EA]">
-                              {item.name}
-                            </h3>
-                            <span className="font-sans text-base font-semibold text-forest-700 dark:text-gold-400 tabular-nums shrink-0">
-                              ₹{item.price}
-                            </span>
-                          </div>
-                          <p className="mt-2 text-sm leading-relaxed text-[#54625A] dark:text-[#A5B4AC]">
-                            {item.description}
-                          </p>
-                        </div>
-                      </article>
-                    ))}
+                        </article>
+                      );
+                    })}
                   </div>
                 </div>
               );
@@ -231,6 +306,40 @@ export function MenuPage() {
           </a>
         </div>
       </section>
+
+      {/* Sticky Compact WhatsApp Order Inquiry Bar */}
+      {shortlistSummary.count > 0 && (
+        <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 sm:min-w-[440px] max-w-xl p-3.5 rounded-xl bg-forest-950 dark:bg-forest-850 text-white border border-forest-700 dark:border-gold-400/40 shadow-2xl flex items-center justify-between gap-4">
+          <div className="pl-1">
+            <p className="text-xs text-gold-300 font-medium tabular-nums">
+              {shortlistSummary.count}{' '}
+              {shortlistSummary.count === 1 ? 'dish' : 'dishes'} selected
+            </p>
+            <p className="text-base font-semibold tabular-nums">
+              Est. ₹{shortlistSummary.total}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShortlist({})}
+              aria-label="Clear selected dishes"
+              className="p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+            </button>
+            <a
+              href={shortlistSummary.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1E7E4E] hover:bg-[#17663F] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+            >
+              <MessageCircle className="w-4 h-4" strokeWidth={2} />
+              <span>Send on WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

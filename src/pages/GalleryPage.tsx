@@ -168,7 +168,11 @@ export function GalleryPage() {
                 <SafeImage
                   src={photo.src}
                   alt={photo.title}
-                  className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+                  className={`w-full h-full object-cover transition-transform duration-300 ${
+                    photo.cropCorner
+                      ? 'scale-[1.07] origin-bottom-right group-hover:scale-[1.12]'
+                      : 'group-hover:scale-105'
+                  } ${
                     photo.aspect === 'portrait' ? 'object-top' : 'object-center'
                   }`}
                   fallbackTitle={photo.title}
@@ -216,7 +220,11 @@ export function GalleryPage() {
               <SafeImage
                 src={activePhoto.src}
                 alt={activePhoto.title}
-                className="w-full max-h-[72vh] object-contain"
+                className={`w-full max-h-[72vh] ${
+                  activePhoto.cropCorner
+                    ? 'object-cover scale-[1.06] origin-bottom-right'
+                    : 'object-contain'
+                }`}
                 fallbackTitle={activePhoto.title}
               />
 

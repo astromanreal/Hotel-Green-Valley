@@ -1,4 +1,4 @@
-export type PageRoute = '/' | '/menu' | '/gallery' | '/about' | '/contact';
+export type PageRoute = '/' | '/menu' | '/services' | '/gallery' | '/about' | '/contact';
 
 export const BUSINESS = {
   name: 'Hotel Green Valley',
@@ -28,11 +28,15 @@ export const BUSINESS = {
 
 export const IMAGES = {
   hero: '/src/assets/images/hero_green_valley_1798616879944.jpg',
-  interior: '/src/assets/images/interior_dining_1798616881099.jpg',
+  interior: '/assets/images/interior_dining_1798616881099.jpg',
   biryani: '/src/assets/images/signature_biryani_1798616881266.jpg',
   curryFeast: '/src/assets/images/signature_indian_curry_1798616880829.jpg',
   exterior: '/src/assets/images/exterior_parking_1798616880738.jpg',
   owner: '/src/assets/images/owner_portrait_1798616880886.jpg',
+  realFeast: '/assets/aistudio/image_88344691.png',
+  realCeiling: '/assets/aistudio/image_9a977b5a.png',
+  realInterior: '/assets/aistudio/image_4fb1e79f.png',
+  realChilliPaneer: '/assets/aistudio/image_7f711904.png',
 };
 
 export type MenuCategory =
@@ -407,9 +411,50 @@ export interface GalleryPhoto {
   caption: string;
   src: string;
   aspect: 'landscape' | 'portrait';
+  cropCorner?: boolean;
+  isReal?: boolean;
 }
 
 export const GALLERY_PHOTOS: GalleryPhoto[] = [
+  {
+    id: 'gal-real-feast',
+    title: 'Signature Family Table Spread',
+    category: 'Food & Dishes',
+    caption: 'A real spread served at Hotel Green Valley: Chilli Paneer, crispy starters, masala chana, rich curry, paratha, veg fried rice, and fresh cucumber salad.',
+    src: IMAGES.realFeast,
+    aspect: 'landscape',
+    cropCorner: true,
+    isReal: true,
+  },
+  {
+    id: 'gal-real-paneer',
+    title: 'Fresh Chilli Paneer',
+    category: 'Food & Dishes',
+    caption: 'Golden cottage cheese cubes tossed with crunchy green capsicum and savoury house chilli-garlic seasoning.',
+    src: IMAGES.realChilliPaneer,
+    aspect: 'landscape',
+    isReal: true,
+  },
+  {
+    id: 'gal-real-interior',
+    title: 'Air-Conditioned Family Dining Hall',
+    category: 'Interior & Seating',
+    caption: 'Our clean, air-conditioned indoor dining room with cushioned booth seating and wide tables for families and groups.',
+    src: IMAGES.realInterior,
+    aspect: 'landscape',
+    cropCorner: true,
+    isReal: true,
+  },
+  {
+    id: 'gal-real-ceiling',
+    title: 'Ambient Lighting & Ceiling Design',
+    category: 'Interior & Seating',
+    caption: 'Modern curved ceiling design with warm amber cove lighting inside the AC dining hall.',
+    src: IMAGES.realCeiling,
+    aspect: 'landscape',
+    cropCorner: true,
+    isReal: true,
+  },
   {
     id: 'gal-1',
     title: 'Evening Courtyard & Terrace',
@@ -419,27 +464,11 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     aspect: 'landscape',
   },
   {
-    id: 'gal-2',
-    title: 'Main Family Dining Hall',
-    category: 'Interior & Seating',
-    caption: 'Bright, airy seating with teak tables, soft brass lighting, and garden views designed for families of all sizes.',
-    src: IMAGES.interior,
-    aspect: 'landscape',
-  },
-  {
     id: 'gal-3',
     title: 'Handi Dum Biryani',
     category: 'Food & Dishes',
     caption: 'Slow-steamed saffron basmati biryani served piping hot in a traditional clay handi with fresh cucumber raita.',
     src: IMAGES.biryani,
-    aspect: 'landscape',
-  },
-  {
-    id: 'gal-4',
-    title: 'Signature Indian Family Spread',
-    category: 'Food & Dishes',
-    caption: 'Paneer Butter Masala, Dal Makhani, charred Tandoori Chicken Tikka, crisp garlic naan, and fragrant pulao.',
-    src: IMAGES.curryFeast,
     aspect: 'landscape',
   },
   {
@@ -463,7 +492,171 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
 export const NAV_LINKS: { label: string; route: PageRoute }[] = [
   { label: 'Home', route: '/' },
   { label: 'Menu', route: '/menu' },
+  { label: 'Services', route: '/services' },
   { label: 'Gallery', route: '/gallery' },
   { label: 'About', route: '/about' },
   { label: 'Contact', route: '/contact' },
 ];
+
+export interface ServiceOffering {
+  id: string;
+  number: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  highlights: string[];
+  image: string;
+  cropCorner?: boolean;
+  ctaLabel: string;
+  occasion: string;
+}
+
+export const SERVICE_OFFERINGS: ServiceOffering[] = [
+  {
+    id: 'srv-dining',
+    number: '01',
+    title: 'Air-Conditioned Family Dining',
+    subtitle: 'Dine-In · Lunch & Dinner',
+    description:
+      'Relax in our spotless, air-conditioned indoor dining hall featuring comfortable booth seating, warm ambient lighting, and freshly prepared North Indian, tandoor, and Chinese meals.',
+    highlights: [
+      'Dual AC cooling with quiet, spacious booth seating',
+      'Separate vegetarian & non-vegetarian kitchen care',
+      'Mild, kid-friendly spice adjustments on request',
+    ],
+    image: IMAGES.realInterior,
+    cropCorner: true,
+    ctaLabel: 'Book a Family Table',
+    occasion: 'Family Dining',
+  },
+  {
+    id: 'srv-events',
+    number: '02',
+    title: 'Celebrations & Small Gatherings',
+    subtitle: 'Birthdays · Anniversaries · Group Meals',
+    description:
+      'Host intimate family celebrations, birthday dinners, or group get-togethers with customized group platters, attentive table service, and a welcoming setting for elders and children.',
+    highlights: [
+      'Group seating arrangements for 10 to 40+ guests',
+      'Custom vegetarian & non-vegetarian starter spreads',
+      'Pre-booked preparation so food arrives piping hot',
+    ],
+    image: IMAGES.realFeast,
+    cropCorner: true,
+    ctaLabel: 'Inquire for an Event',
+    occasion: 'Birthday / Anniversary',
+  },
+  {
+    id: 'srv-takeaway',
+    number: '03',
+    title: 'Highway Stopover & Takeaway',
+    subtitle: 'Quick Parcels · Spacious Parking',
+    description:
+      'Travelling through Jarbad or Chamarkho? Pull right into our wide open parking courtyard for hygienic refreshments, freshly packed takeaway parcels, masala chai, and clean facilities.',
+    highlights: [
+      'Wide open courtyard parking right off the road',
+      'Advance phone orders ready when you arrive',
+      'Leak-proof parcel packaging for journeys',
+    ],
+    image: IMAGES.exterior,
+    ctaLabel: 'Schedule a Pickup / Stop',
+    occasion: 'Quick Highway Stop',
+  },
+  {
+    id: 'srv-stays',
+    number: '04',
+    title: 'Comfortable Rooms & Stay Inquiries',
+    subtitle: 'Clean Lodging · Advance Request',
+    description:
+      'Need a peaceful overnight stop near Chamarkho, Jarbad? Reach out to our front desk by call or WhatsApp to check room availability, family stay options, and current tariff details.',
+    highlights: [
+      'Quiet green surroundings away from city noise',
+      'Direct on-site parking and fresh in-house dining',
+      'Call or message for current availability & rates',
+    ],
+    image: IMAGES.hero,
+    ctaLabel: 'Ask About Room Availability',
+    occasion: 'Room / Stay Inquiry',
+  },
+];
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: 'Do you have air-conditioned seating and parking?',
+    answer:
+      'Yes, Hotel Green Valley offers a clean air-conditioned family dining hall with comfortable booth seating along with a wide open courtyard parking area for cars and two-wheelers.',
+  },
+  {
+    question: 'How do I book a table for a family dinner or birthday?',
+    answer:
+      'Use our quick Table Booking & Inquiry form on the Contact page. Once you submit, a neatly formatted WhatsApp message is prepared with your details so you can send it straight to +91 92880 20021 for confirmation.',
+  },
+  {
+    question: 'Are both vegetarian and non-vegetarian dishes available?',
+    answer:
+      'Yes, our menu includes a full range of vegetarian paneer curries, dals, starters, breads, and Chinese dishes alongside home-style chicken curry, tandoori tikka, egg curry, and biryani.',
+  },
+  {
+    question: 'Can I pre-order food for takeaway before arriving?',
+    answer:
+      'Absolutely. You can shortlist dishes directly on the Menu page and send your order inquiry on WhatsApp, or call us at +91 92880 20021 so your parcel is ready when you reach.',
+  },
+];
+
+export interface BookingDetails {
+  name: string;
+  phone: string;
+  guests: string;
+  date: string;
+  timeSlot: string;
+  occasion: string;
+  message: string;
+}
+
+export function buildBookingWhatsAppMessage(data: BookingDetails): string {
+  const note = data.message.trim() || 'None';
+  return [
+    'Namaste *Hotel Green Valley*! 🙏',
+    '',
+    'I would like to submit a *Table Booking / Inquiry*:',
+    '────────────────────────',
+    `• *Guest Name:* ${data.name.trim()}`,
+    `• *Contact Number:* ${data.phone.trim()}`,
+    `• *Guests:* ${data.guests}`,
+    `• *Preferred Date:* ${data.date}`,
+    `• *Time Slot:* ${data.timeSlot}`,
+    `• *Occasion:* ${data.occasion}`,
+    `• *Special Request:* ${note}`,
+    '────────────────────────',
+    'Location: Chamarkho, Jarbad, Jharkhand 825108',
+    'Please confirm availability. Thank you! ✨',
+  ].join('\n');
+}
+
+export function buildWhatsAppUrl(message: string): string {
+  return `https://wa.me/919288020021?text=${encodeURIComponent(message)}`;
+}
+
+export function buildOrderWhatsAppMessage(
+  items: { name: string; qty: number; price: number }[],
+  estimatedTotal: number
+): string {
+  const lines = items.map(
+    (item) => `• ${item.name} × ${item.qty} (₹${item.price * item.qty})`
+  );
+  return [
+    'Namaste *Hotel Green Valley*! 🙏',
+    '',
+    'I would like to inquire about the following *Menu Items*:',
+    '────────────────────────',
+    ...lines,
+    '────────────────────────',
+    `*Estimated Total:* ₹${estimatedTotal} (indicative)`,
+    'Please confirm availability & preparation time. Thank you!',
+  ].join('\n');
+}
